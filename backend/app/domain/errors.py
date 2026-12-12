@@ -1,0 +1,11 @@
+class DomainError(Exception):
+    """A broken business rule. Knows nothing about HTTP."""
+
+    message = "Request cannot be completed"
+
+    def __str__(self) -> str:
+        return self.message
+
+
+class EmailAlreadyRegistered(DomainError):
+    message = "Email is already registered"

@@ -1,4 +1,5 @@
 from app.core.security import hash_password
+from app.domain.errors import EmailAlreadyRegistered
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
 
@@ -8,5 +9,8 @@ class AuthService:
         self._users = users
 
     def register(self, email: str, password: str) -> User:
+        email = email.lower()
+        if self._users.find_by_email(email):
+            raise EmailAlreadyRegistered
         user = User(email=email, password_hash=hash_password(password))
         return self._users.add(user)
