@@ -1,4 +1,5 @@
 import bcrypt
+import pytest
 from sqlalchemy import select
 
 REGISTER = "/api/auth/register"
@@ -34,3 +35,18 @@ def test_duplicate_email_is_rejected_ignoring_case(client):
 
     assert response.status_code == 409
     assert response.json()["detail"] == "Email is already registered"
+
+
+@pytest.mark.parametrize(
+    "override",
+    [
+        {"email": "not-an-email"},
+        {"password": "short"},
+        {"password": "x" * 73},  # bcrypt only accepts 72 bytes
+        {"password": "\u00e9" * 37},  # 37 characters, 74 bytes
+    ],
+)
+def test_invalid_registration_is_rejected(client, override):
+    response = client.post(REGISTER, json={**CREDENTIALS, **override})
+
+    assert response.status_code == 422
