@@ -16,3 +16,22 @@ def client():
     from app.main import create_app
 
     return TestClient(create_app())
+
+
+@pytest.fixture(autouse=True)
+def clean_database():
+    """Give every test empty tables built from the current models."""
+    import app.main  # noqa: F401  (importing the app registers every model)
+    from app.db.base import Base
+    from app.db.session import engine
+
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+
+
+@pytest.fixture
+def db_session():
+    from app.db.session import SessionLocal
+
+    with SessionLocal() as session:
+        yield session

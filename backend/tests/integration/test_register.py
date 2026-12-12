@@ -1,3 +1,6 @@
+import bcrypt
+from sqlalchemy import select
+
 REGISTER = "/api/auth/register"
 CREDENTIALS = {"email": "asha@example.com", "password": "s3cret-pass"}
 
@@ -8,3 +11,15 @@ def test_register_returns_201_without_the_password(client):
     assert response.status_code == 201
     assert response.json()["email"] == CREDENTIALS["email"]
     assert "password" not in response.text
+
+
+def test_password_is_stored_hashed(client, db_session):
+    from app.models.user import User
+
+    client.post(REGISTER, json=CREDENTIALS)
+
+    user = db_session.scalars(select(User)).one()
+    assert user.password_hash != CREDENTIALS["password"]
+    assert bcrypt.checkpw(
+        CREDENTIALS["password"].encode(), user.password_hash.encode()
+    )
