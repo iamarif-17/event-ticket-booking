@@ -50,3 +50,9 @@ def test_invalid_registration_is_rejected(client, override):
     response = client.post(REGISTER, json={**CREDENTIALS, **override})
 
     assert response.status_code == 422
+
+
+def test_public_registration_cannot_create_an_admin(client):
+    response = client.post(REGISTER, json={**CREDENTIALS, "role": "admin"})
+
+    assert response.json()["role"] == "user"
