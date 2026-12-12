@@ -5,17 +5,21 @@ from app.domain.errors import (
     DomainError,
     EmailAlreadyRegistered,
     InvalidCredentials,
+    NotAuthenticated,
 )
 
 # The single place where business errors become HTTP status codes.
 STATUS_CODES: dict[type[DomainError], int] = {
     EmailAlreadyRegistered: 409,
     InvalidCredentials: 401,
+    NotAuthenticated: 401,
 }
 
 
 def handle_domain_error(_: Request, error: DomainError) -> JSONResponse:
-    return JSONResponse({"detail": str(error)}, STATUS_CODES[type(error)])
+    status = STATUS_CODES[type(error)]
+    headers = {"WWW-Authenticate": "Bearer"} if status == 401 else None
+    return JSONResponse({"detail": str(error)}, status, headers)
 
 
 def register_error_handlers(app: FastAPI) -> None:

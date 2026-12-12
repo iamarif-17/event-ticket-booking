@@ -23,3 +23,17 @@ def verify_password(password: str, password_hash: str) -> bool:
 def create_access_token(user_id: int) -> str:
     claims = {"sub": str(user_id), "exp": datetime.now(UTC) + TOKEN_LIFETIME}
     return jwt.encode(claims, settings.jwt_secret, ALGORITHM)
+
+
+def read_user_id(token: str) -> int | None:
+    """Return the user id in a valid token, otherwise None."""
+    try:
+        claims = jwt.decode(
+            token,
+            settings.jwt_secret,
+            algorithms=[ALGORITHM],
+            options={"require": ["sub", "exp"]},
+        )
+        return int(claims["sub"])
+    except (jwt.InvalidTokenError, ValueError):
+        return None

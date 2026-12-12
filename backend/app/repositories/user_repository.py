@@ -10,6 +10,9 @@ class UserRepository:
     def __init__(self, session: Session):
         self._session = session
 
+    def find_by_id(self, user_id: int) -> User | None:
+        return self._session.get(User, user_id)
+
     def find_by_email(self, email: str) -> User | None:
         return self._session.scalar(select(User).where(User.email == email))
 
