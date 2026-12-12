@@ -23,3 +23,14 @@ def test_password_is_stored_hashed(client, db_session):
     assert bcrypt.checkpw(
         CREDENTIALS["password"].encode(), user.password_hash.encode()
     )
+
+
+def test_duplicate_email_is_rejected_ignoring_case(client):
+    client.post(REGISTER, json=CREDENTIALS)
+
+    response = client.post(
+        REGISTER, json={**CREDENTIALS, "email": "ASHA@Example.com"}
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Email is already registered"
