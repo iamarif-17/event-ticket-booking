@@ -1,0 +1,12 @@
+from app.core.security import hash_password
+from app.models.user import User
+from app.repositories.user_repository import UserRepository
+
+
+class AuthService:
+    def __init__(self, users: UserRepository):
+        self._users = users
+
+    def register(self, email: str, password: str) -> User:
+        user = User(email=email, password_hash=hash_password(password))
+        return self._users.add(user)
