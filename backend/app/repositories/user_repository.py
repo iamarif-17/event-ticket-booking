@@ -1,6 +1,8 @@
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.domain.errors import EmailAlreadyRegistered
 from app.models.user import User
 
 
@@ -13,5 +15,9 @@ class UserRepository:
 
     def add(self, user: User) -> User:
         self._session.add(user)
-        self._session.commit()
+        try:
+            self._session.commit()
+        except IntegrityError as error:
+            self._session.rollback()
+            raise EmailAlreadyRegistered from error
         return user
