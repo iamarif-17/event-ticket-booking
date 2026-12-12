@@ -1,5 +1,9 @@
-from app.core.security import create_access_token, hash_password
-from app.domain.errors import EmailAlreadyRegistered
+from app.core.security import (
+    create_access_token,
+    hash_password,
+    verify_password,
+)
+from app.domain.errors import EmailAlreadyRegistered, InvalidCredentials
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
 
@@ -17,4 +21,6 @@ class AuthService:
 
     def login(self, email: str, password: str) -> str:
         user = self._users.find_by_email(email.lower())
+        if not user or not verify_password(password, user.password_hash):
+            raise InvalidCredentials
         return create_access_token(user.id)

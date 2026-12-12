@@ -9,3 +9,7 @@ class DomainError(Exception):
 
 class EmailAlreadyRegistered(DomainError):
     message = "Email is already registered"
+
+
+class InvalidCredentials(DomainError):
+    message = "Invalid email or password"
