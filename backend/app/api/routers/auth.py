@@ -12,4 +12,4 @@ def register(
     body: RegisterRequest, auth: AuthService = Depends(get_auth_service)
 ) -> UserResponse:
     user = auth.register(body.email, body.password)
-    return UserResponse(email=user.email)
+    return UserResponse(email=user.email, role=user.role)

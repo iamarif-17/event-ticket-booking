@@ -17,3 +17,4 @@ class RegisterRequest(BaseModel):
 
 class UserResponse(BaseModel):
     email: str
+    role: str
