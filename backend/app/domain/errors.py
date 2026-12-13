@@ -23,5 +23,9 @@ class EventInPast(DomainError):
     message = "Event must start in the future"
 
 
+class DuplicateEventCode(DomainError):
+    message = "Event code already exists"
+
+
 class NotAuthenticated(DomainError):
     message = "Missing or invalid token"

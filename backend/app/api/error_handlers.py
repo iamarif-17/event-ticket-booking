@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 from app.domain.errors import (
     AdminRequired,
     DomainError,
+    DuplicateEventCode,
     EventInPast,
     EmailAlreadyRegistered,
     InvalidCredentials,
@@ -14,6 +15,7 @@ from app.domain.errors import (
 STATUS_CODES: dict[type[DomainError], int] = {
     AdminRequired: 403,
     EventInPast: 422,
+    DuplicateEventCode: 409,
     EmailAlreadyRegistered: 409,
     InvalidCredentials: 401,
     NotAuthenticated: 401,

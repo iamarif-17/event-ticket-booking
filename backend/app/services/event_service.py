@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from app.core.clock import Clock
-from app.domain.errors import EventInPast
+from app.domain.errors import DuplicateEventCode, EventInPast
 from app.models.event import Event
 from app.repositories.event_repository import EventRepository
 
@@ -13,7 +13,10 @@ class EventService:
 
     def create(self, details: dict) -> Event:
         self._require_future(details["starts_at"])
-        return self._events.add(Event(**details))
+        code = details["code"].upper()
+        if self._events.find_by_code(code):
+            raise DuplicateEventCode
+        return self._events.add(Event(**{**details, "code": code}))
 
     def _require_future(self, starts_at: datetime) -> None:
         if starts_at <= self._clock():
