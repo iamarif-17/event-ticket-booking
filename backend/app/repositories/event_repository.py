@@ -37,3 +37,9 @@ class EventRepository:
     def delete(self, event: Event) -> None:
         self._session.delete(event)
         self._session.commit()
+
+    def get_for_update(self, event_id: int) -> Event | None:
+        """Lock the row until the transaction ends."""
+        return self._session.get(
+            Event, event_id, with_for_update=True, populate_existing=True
+        )

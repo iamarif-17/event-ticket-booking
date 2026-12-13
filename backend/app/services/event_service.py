@@ -39,7 +39,8 @@ class EventService:
         return event
 
     def _find(self, event_id: int) -> Event:
-        event = self._events.get(event_id)
+        # Locked: every caller goes on to change or delete the event.
+        event = self._events.get_for_update(event_id)
         if not event:
             raise EventNotFound
         return event
