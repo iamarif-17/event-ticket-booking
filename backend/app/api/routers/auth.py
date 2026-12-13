@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 
-from app.api.deps import get_auth_service
+from app.api.deps import get_auth_service, get_current_user
+from app.models.user import User
 from app.schemas.auth import (
     LoginRequest,
     RegisterRequest,
@@ -25,3 +26,8 @@ def login(
     body: LoginRequest, auth: AuthService = Depends(get_auth_service)
 ) -> TokenResponse:
     return TokenResponse(access_token=auth.login(body.email, body.password))
+
+
+@router.get("/me")
+def me(user: User = Depends(get_current_user)) -> UserResponse:
+    return UserResponse(email=user.email, role=user.role)
