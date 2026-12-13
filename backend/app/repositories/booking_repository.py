@@ -23,8 +23,10 @@ class BookingRepository:
         )
         return list(self._session.scalars(query))
 
-    def get(self, booking_id: int) -> Booking | None:
-        return self._session.get(Booking, booking_id)
+    def get_for_update(self, booking_id: int) -> Booking | None:
+        return self._session.get(
+            Booking, booking_id, with_for_update=True, populate_existing=True
+        )
 
     def save(self) -> None:
         self._session.commit()

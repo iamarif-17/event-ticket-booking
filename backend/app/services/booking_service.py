@@ -40,7 +40,7 @@ class BookingService:
         return self._bookings.list_for_user(user_id)
 
     def cancel(self, user_id: int, booking_id: int) -> Booking:
-        booking = self._bookings.get(booking_id)
+        booking = self._bookings.get_for_update(booking_id)
         if not booking:
             raise BookingNotFound
         if booking.user_id != user_id:
