@@ -1,20 +1,51 @@
 from datetime import datetime
 from decimal import Decimal
+from enum import StrEnum
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictInt,
+    StringConstraints,
+)
+
+
+class Category(StrEnum):
+    CONCERT = "concert"
+    CONFERENCE = "conference"
+    SPORTS = "sports"
+    THEATRE = "theatre"
+    OTHER = "other"
+
+
+def text(max_length: int):
+    return Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length),
+    ]
 
 
 class EventCreate(BaseModel):
-    code: str
-    name: str
-    venue: str
-    category: str
-    starts_at: datetime
-    price: Decimal
-    seats_available: int
+    code: text(32)
+    name: text(200)
+    venue: text(200)
+    category: Category
+    starts_at: AwareDatetime
+    price: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+    seats_available: StrictInt = Field(ge=0, le=1_000_000)
 
 
-class EventResponse(EventCreate):
+class EventResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    code: str
+    name: str
+    venue: str
+    category: Category
+    starts_at: datetime
+    price: Decimal
+    seats_available: int
