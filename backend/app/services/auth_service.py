@@ -10,11 +10,11 @@ from app.domain.errors import (
     NotAuthenticated,
 )
 from app.models.user import User
-from app.repositories.user_repository import UserRepository
+from app.services.ports import UserStore
 
 
 class AuthService:
-    def __init__(self, users: UserRepository):
+    def __init__(self, users: UserStore):
         self._users = users
 
     def register(self, email: str, password: str) -> User:

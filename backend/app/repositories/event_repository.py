@@ -31,9 +31,6 @@ class EventRepository:
         query = select(Event).where(Event.starts_at > now).order_by(Event.starts_at)
         return list(self._session.scalars(query))
 
-    def get(self, event_id: int) -> Event | None:
-        return self._session.get(Event, event_id)
-
     def delete(self, event: Event) -> None:
         self._session.delete(event)
         self._session.commit()

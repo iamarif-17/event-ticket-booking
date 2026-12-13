@@ -8,11 +8,11 @@ from app.domain.errors import (
     EventNotFound,
 )
 from app.models.event import Event
-from app.repositories.event_repository import EventRepository
+from app.services.ports import EventStore
 
 
 class EventService:
-    def __init__(self, events: EventRepository, clock: Clock):
+    def __init__(self, events: EventStore, clock: Clock):
         self._events = events
         self._clock = clock
 
