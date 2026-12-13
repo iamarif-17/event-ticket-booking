@@ -44,3 +44,13 @@ class EventRepository:
         return self._session.get(
             Event, event_id, with_for_update=True, populate_existing=True
         )
+
+    def search(
+        self, now: datetime, name: str | None, venue: str | None
+    ) -> list[Event]:
+        query = select(Event).where(Event.starts_at > now)
+        if name:
+            query = query.where(Event.name.ilike(f"%{name}%"))
+        if venue:
+            query = query.where(Event.venue.ilike(f"%{venue}%"))
+        return list(self._session.scalars(query.order_by(Event.starts_at)))

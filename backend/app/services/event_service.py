@@ -59,3 +59,6 @@ class EventService:
         event.seats_available += seats
         self._events.save()
         return event
+
+    def search(self, name: str | None, venue: str | None) -> list[Event]:
+        return self._events.search(self._clock(), name, venue)

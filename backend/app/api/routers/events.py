@@ -81,3 +81,16 @@ def book_tickets(
     bookings: BookingService = Depends(get_booking_service),
 ):
     return bookings.book(user.id, event_id, body.tickets)
+
+
+@router.get(
+    "/search",
+    response_model=list[EventResponse],
+    dependencies=[Depends(get_current_user)],
+)
+def search_events(
+    name: str | None = None,
+    venue: str | None = None,
+    events: EventService = Depends(get_event_service),
+):
+    return events.search(name, venue)
