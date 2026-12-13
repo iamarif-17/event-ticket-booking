@@ -36,3 +36,8 @@ def test_search_by_partial_name_or_venue_ignoring_case(search):
 
 def test_search_requires_login(client):
     assert client.get(SEARCH).status_code == 401
+
+
+def test_wildcard_characters_are_searched_literally(search):
+    assert search(name="%") == []
+    assert search(venue="_") == []
