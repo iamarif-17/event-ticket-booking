@@ -78,3 +78,27 @@ def test_two_buyers_cannot_take_the_last_seat(
     )
 
     assert results == ["NotEnoughSeats", "ok"]
+
+
+def test_event_with_bookings_cannot_be_deleted(
+    client, user_headers, admin_headers, make_event
+):
+    event = make_event()
+    book(client, user_headers, event, 1)
+
+    response = client.delete(f"{EVENTS}/{event['id']}", headers=admin_headers)
+
+    assert response.status_code == 409
+
+
+def test_users_see_only_their_own_bookings(
+    client, user_headers, login_as, make_event
+):
+    event = make_event()
+    book(client, user_headers, event, 2)
+    book(client, login_as("ravi@example.com"), event, 1)
+
+    response = client.get("/api/bookings/me", headers=user_headers)
+
+    assert [b["tickets"] for b in response.json()] == [2]
+    assert response.json()[0]["event"]["name"] == "Rock Night"
