@@ -4,7 +4,7 @@ from app.domain.errors import (
     EventNotFound,
     NotEnoughSeats,
 )
-from app.models.booking import Booking
+from app.models.booking import Booking, BookingStatus
 from app.services.ports import BookingStore, EventStore
 
 
@@ -35,3 +35,11 @@ class BookingService:
 
     def list_for_user(self, user_id: int) -> list[Booking]:
         return self._bookings.list_for_user(user_id)
+
+    def cancel(self, user_id: int, booking_id: int) -> Booking:
+        booking = self._bookings.get(booking_id)
+        event = self._events.get_for_update(booking.event_id)
+        event.seats_available += booking.tickets
+        booking.status = BookingStatus.CANCELLED
+        self._bookings.save()
+        return booking

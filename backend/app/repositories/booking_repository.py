@@ -22,3 +22,9 @@ class BookingRepository:
             .order_by(Booking.booked_at.desc())
         )
         return list(self._session.scalars(query))
+
+    def get(self, booking_id: int) -> Booking | None:
+        return self._session.get(Booking, booking_id)
+
+    def save(self) -> None:
+        self._session.commit()
