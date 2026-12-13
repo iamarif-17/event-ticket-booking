@@ -3,6 +3,7 @@ import { Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { secondary } from "./components/ui";
 import { api, token } from "./lib/api";
 import AuthPage from "./pages/AuthPage";
+import EventsPage from "./pages/EventsPage";
 
 const link = ({ isActive }) =>
   `border-b-2 pb-1 ${isActive ? "border-gold text-gold" : "border-transparent"}`;
@@ -42,6 +43,7 @@ export default function App() {
       <main className="mx-auto max-w-5xl p-4">
         {checking ? null : user ? (
           <Routes>
+            <Route path="/" element={<EventsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         ) : (
