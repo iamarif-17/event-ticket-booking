@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { secondary } from "./components/ui";
 import { api, token } from "./lib/api";
+import AdminPage from "./pages/AdminPage";
 import AuthPage from "./pages/AuthPage";
 import BookingsPage from "./pages/BookingsPage";
 import EventsPage from "./pages/EventsPage";
@@ -46,6 +47,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<EventsPage />} />
             <Route path="/bookings" element={<BookingsPage />} />
+            {user.role === "admin" && <Route path="/admin" element={<AdminPage />} />}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         ) : (
