@@ -1,4 +1,5 @@
 from app.core.clock import Clock
+from app.domain.errors import NotEnoughSeats
 from app.models.booking import Booking
 from app.services.ports import BookingStore, EventStore
 
@@ -11,6 +12,8 @@ class BookingService:
 
     def book(self, user_id: int, event_id: int, tickets: int) -> Booking:
         event = self._events.get_for_update(event_id)
+        if tickets > event.seats_available:
+            raise NotEnoughSeats
         event.seats_available -= tickets
         return self._bookings.add(
             Booking(

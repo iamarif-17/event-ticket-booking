@@ -35,5 +35,9 @@ class EventAlreadyStarted(DomainError):
     message = "Event has already started"
 
 
+class NotEnoughSeats(DomainError):
+    message = "Not enough seats available"
+
+
 class NotAuthenticated(DomainError):
     message = "Missing or invalid token"
