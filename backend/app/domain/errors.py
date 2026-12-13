@@ -43,5 +43,17 @@ class EventHasBookings(DomainError):
     message = "Event has bookings and cannot be deleted"
 
 
+class BookingNotFound(DomainError):
+    message = "Booking not found"
+
+
+class NotBookingOwner(DomainError):
+    message = "You can only cancel your own bookings"
+
+
+class AlreadyCancelled(DomainError):
+    message = "Booking is already cancelled"
+
+
 class NotAuthenticated(DomainError):
     message = "Missing or invalid token"

@@ -1,7 +1,10 @@
 from app.core.clock import Clock
 from app.domain.errors import (
+    AlreadyCancelled,
+    BookingNotFound,
     EventAlreadyStarted,
     EventNotFound,
+    NotBookingOwner,
     NotEnoughSeats,
 )
 from app.models.booking import Booking, BookingStatus
@@ -38,7 +41,15 @@ class BookingService:
 
     def cancel(self, user_id: int, booking_id: int) -> Booking:
         booking = self._bookings.get(booking_id)
+        if not booking:
+            raise BookingNotFound
+        if booking.user_id != user_id:
+            raise NotBookingOwner
+        if booking.status == BookingStatus.CANCELLED:
+            raise AlreadyCancelled
         event = self._events.get_for_update(booking.event_id)
+        if event.starts_at <= self._clock():
+            raise EventAlreadyStarted
         event.seats_available += booking.tickets
         booking.status = BookingStatus.CANCELLED
         self._bookings.save()
