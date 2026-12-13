@@ -31,5 +31,9 @@ class EventNotFound(DomainError):
     message = "Event not found"
 
 
+class EventAlreadyStarted(DomainError):
+    message = "Event has already started"
+
+
 class NotAuthenticated(DomainError):
     message = "Missing or invalid token"

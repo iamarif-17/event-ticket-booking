@@ -29,6 +29,8 @@ def text(max_length: int):
 
 
 class EventUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     code: text(32)
     name: text(200)
     venue: text(200)

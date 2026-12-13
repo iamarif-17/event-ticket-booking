@@ -1,7 +1,12 @@
 from datetime import datetime
 
 from app.core.clock import Clock
-from app.domain.errors import DuplicateEventCode, EventInPast, EventNotFound
+from app.domain.errors import (
+    DuplicateEventCode,
+    EventAlreadyStarted,
+    EventInPast,
+    EventNotFound,
+)
 from app.models.event import Event
 from app.repositories.event_repository import EventRepository
 
@@ -26,7 +31,8 @@ class EventService:
         return self._events.list_upcoming(self._clock())
 
     def update(self, event_id: int, details: dict) -> Event:
-        event = self._find(event_id)
+        event = self._find_editable(event_id)
+        self._require_future(details["starts_at"])
         for field, value in {**details, "code": details["code"].upper()}.items():
             setattr(event, field, value)
         self._events.save()
@@ -36,4 +42,10 @@ class EventService:
         event = self._events.get(event_id)
         if not event:
             raise EventNotFound
+        return event
+
+    def _find_editable(self, event_id: int) -> Event:
+        event = self._find(event_id)
+        if event.starts_at <= self._clock():
+            raise EventAlreadyStarted
         return event
