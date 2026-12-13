@@ -30,6 +30,8 @@ def clean_database():
     from app.db.base import Base
     from app.db.session import engine
 
+    # Pooled connections cache the ids of enum types that are about to be dropped.
+    engine.dispose()
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
 
