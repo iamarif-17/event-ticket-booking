@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.domain.errors import DuplicateEventCode, EventHasBookings
 from app.models.event import Event
+from app.schemas.event import EventFilters
 
 
 class EventRepository:
@@ -45,12 +46,21 @@ class EventRepository:
             Event, event_id, with_for_update=True, populate_existing=True
         )
 
-    def search(
-        self, now: datetime, name: str | None, venue: str | None
-    ) -> list[Event]:
-        query = select(Event).where(Event.starts_at > now)
-        if name:
-            query = query.where(Event.name.icontains(name, autoescape=True))
-        if venue:
-            query = query.where(Event.venue.icontains(venue, autoescape=True))
-        return list(self._session.scalars(query.order_by(Event.starts_at)))
+    def search(self, now: datetime, filters: EventFilters) -> list[Event]:
+        conditions = [Event.starts_at > now]
+        if filters.name:
+            conditions.append(Event.name.icontains(filters.name, autoescape=True))
+        if filters.venue:
+            conditions.append(Event.venue.icontains(filters.venue, autoescape=True))
+        if filters.category:
+            conditions.append(Event.category == filters.category)
+        if filters.date_from:
+            conditions.append(Event.starts_at >= filters.date_from)
+        if filters.date_to:
+            conditions.append(Event.starts_at <= filters.date_to)
+        if filters.price_min is not None:
+            conditions.append(Event.price >= filters.price_min)
+        if filters.price_max is not None:
+            conditions.append(Event.price <= filters.price_max)
+        query = select(Event).where(*conditions).order_by(Event.starts_at)
+        return list(self._session.scalars(query))

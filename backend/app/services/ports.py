@@ -6,6 +6,7 @@ from typing import Protocol
 from app.models.booking import Booking
 from app.models.event import Event
 from app.models.user import User
+from app.schemas.event import EventFilters
 
 
 class UserStore(Protocol):
@@ -21,9 +22,7 @@ class EventStore(Protocol):
     def get_for_update(self, event_id: int) -> Event | None: ...
     def find_by_code(self, code: str) -> Event | None: ...
     def list_upcoming(self, now: datetime) -> list[Event]: ...
-    def search(
-        self, now: datetime, name: str | None, venue: str | None
-    ) -> list[Event]: ...
+    def search(self, now: datetime, filters: EventFilters) -> list[Event]: ...
 
 
 class BookingStore(Protocol):

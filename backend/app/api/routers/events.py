@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import (
     get_booking_service,
@@ -12,6 +14,7 @@ from app.schemas.event import (
     AddSeats,
     BookTickets,
     EventCreate,
+    EventFilters,
     EventResponse,
     EventUpdate,
 )
@@ -89,8 +92,7 @@ def book_tickets(
     dependencies=[Depends(get_current_user)],
 )
 def search_events(
-    name: str | None = None,
-    venue: str | None = None,
+    filters: Annotated[EventFilters, Query()],
     events: EventService = Depends(get_event_service),
 ):
-    return events.search(name, venue)
+    return events.search(filters)

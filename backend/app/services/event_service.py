@@ -8,6 +8,7 @@ from app.domain.errors import (
     EventNotFound,
 )
 from app.models.event import Event
+from app.schemas.event import EventFilters
 from app.services.ports import EventStore
 
 
@@ -60,5 +61,5 @@ class EventService:
         self._events.save()
         return event
 
-    def search(self, name: str | None, venue: str | None) -> list[Event]:
-        return self._events.search(self._clock(), name, venue)
+    def search(self, filters: EventFilters) -> list[Event]:
+        return self._events.search(self._clock(), filters)

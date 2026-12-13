@@ -62,3 +62,13 @@ class AddSeats(BaseModel):
 
 class BookTickets(BaseModel):
     tickets: StrictInt = Field(ge=1)
+
+
+class EventFilters(BaseModel):
+    name: str | None = None
+    venue: str | None = None
+    category: Category | None = None
+    date_from: AwareDatetime | None = None
+    date_to: AwareDatetime | None = None
+    price_min: Decimal | None = Field(default=None, ge=0)
+    price_max: Decimal | None = Field(default=None, ge=0)
