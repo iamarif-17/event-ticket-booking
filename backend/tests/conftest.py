@@ -1,4 +1,6 @@
 import os
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -93,3 +95,51 @@ def make_event(client, admin_headers):
         return response.json()
 
     return make
+
+
+@pytest.fixture
+def pause_after_read(monkeypatch):
+    """Force two threads to both read a row before either one writes.
+
+    With a row lock the second read blocks in the database, the barrier times
+    out and the calls run one after the other.
+    """
+
+    def patch(repository_class):
+        barrier = threading.Barrier(2)
+        for name in ("get", "get_for_update"):
+            original = getattr(repository_class, name, None)
+            if original is None:
+                continue
+
+            def paused(self, row_id, _original=original):
+                row = _original(self, row_id)
+                try:
+                    barrier.wait(timeout=1)
+                except threading.BrokenBarrierError:
+                    pass
+                return row
+
+            monkeypatch.setattr(repository_class, name, paused)
+
+    return patch
+
+
+@pytest.fixture
+def run_twice():
+    """Run an action in two threads, each with its own database session."""
+    from app.db.session import SessionLocal
+
+    def run(action):
+        def attempt(_):
+            with SessionLocal() as session:
+                try:
+                    action(session)
+                    return "ok"
+                except Exception as error:
+                    return type(error).__name__
+
+        with ThreadPoolExecutor(2) as pool:
+            return sorted(pool.map(attempt, range(2)))
+
+    return run

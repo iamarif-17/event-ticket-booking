@@ -45,3 +45,21 @@ def test_no_seats_for_a_started_event(client, admin_headers, make_event):
     client.app.dependency_overrides[get_clock] = lambda: lambda: later
 
     assert add_seats(client, admin_headers, event, 5).status_code == 409
+
+
+def test_simultaneous_add_seats_are_not_lost(
+    client, user_headers, make_event, pause_after_read, run_twice
+):
+    from app.core.clock import utc_now
+    from app.repositories.event_repository import EventRepository
+    from app.services.event_service import EventService
+
+    event = make_event()
+    pause_after_read(EventRepository)
+
+    run_twice(
+        lambda s: EventService(EventRepository(s), utc_now).add_seats(event["id"], 5)
+    )
+
+    listed = client.get(EVENTS, headers=user_headers).json()
+    assert listed[0]["seats_available"] == 20
