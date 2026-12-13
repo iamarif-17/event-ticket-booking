@@ -19,3 +19,25 @@ def test_only_admins_can_create_events(client, user_headers):
 
     assert as_user.status_code == 403
     assert anonymous.status_code == 401
+
+
+@pytest.mark.parametrize(
+    "override",
+    [
+        {"code": "  "},
+        {"name": ""},
+        {"venue": " "},
+        {"category": "picnic"},
+        {"price": "-1"},
+        {"price": "9.999"},
+        {"seats_available": -1},
+        {"seats_available": "5"},
+        {"starts_at": "2031-01-01T10:00:00"},  # no offset
+    ],
+)
+def test_invalid_event_is_rejected(client, admin_headers, override):
+    response = client.post(
+        EVENTS, json=event_payload(**override), headers=admin_headers
+    )
+
+    assert response.status_code == 422
