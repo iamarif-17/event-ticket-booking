@@ -87,3 +87,16 @@ def test_simultaneous_cancels_return_seats_once(
 
     assert results == ["AlreadyCancelled", "ok"]
     assert seats_left(client, user_headers) == 10
+
+
+def test_bookings_say_whether_they_can_be_cancelled(
+    client, user_headers, make_event
+):
+    event = make_event()
+    first = booking_for(client, user_headers, event, 1)
+    booking_for(client, user_headers, event, 2)
+    cancel(client, user_headers, first["id"])
+
+    listed = client.get("/api/bookings/me", headers=user_headers).json()
+
+    assert [b["can_cancel"] for b in listed] == [True, False]
