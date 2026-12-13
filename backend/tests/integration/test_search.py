@@ -60,3 +60,16 @@ def test_search_by_date_range(search):
 
 def test_filters_combine_with_and(search):
     assert search(name="c", price_max="300") == ["CUP"]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"price_min": "500", "price_max": "100"},
+        {"date_from": "2031-02-01T00:00:00Z", "date_to": "2031-01-01T00:00:00Z"},
+    ],
+)
+def test_inverted_ranges_are_rejected(client, user_headers, params):
+    response = client.get(SEARCH, params=params, headers=user_headers)
+
+    assert response.status_code == 422
