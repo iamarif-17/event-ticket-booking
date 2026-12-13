@@ -41,3 +41,11 @@ def test_booking_stores_a_record_and_takes_seats(
     assert booking.total_price == Decimal("998.00")  # price at booking time
     assert booking.status == "confirmed"
     assert booking.booked_at
+
+
+@pytest.mark.parametrize("tickets", [0, -1, 1.5, "2", True, None])
+def test_invalid_ticket_count_is_rejected(client, user_headers, make_event, tickets):
+    response = book(client, user_headers, make_event(), tickets)
+
+    assert response.status_code == 422
+    assert seats_left(client, user_headers) == 10
