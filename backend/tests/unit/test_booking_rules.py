@@ -52,3 +52,23 @@ def test_can_book_every_remaining_seat():
     service.book(user_id=1, event_id=1, tickets=3)
 
     assert event.seats_available == 0
+
+
+@pytest.mark.parametrize("starts_at", [NOW, NOW - timedelta(seconds=1)])
+def test_cannot_book_once_the_event_has_started(starts_at):
+    from app.domain.errors import EventAlreadyStarted
+
+    service, event, _ = make_service(starts_at=starts_at)
+
+    with pytest.raises(EventAlreadyStarted):
+        service.book(user_id=1, event_id=1, tickets=1)
+    assert event.seats_available == 3
+
+
+def test_unknown_event_cannot_be_booked():
+    from app.domain.errors import EventNotFound
+
+    service, _, _ = make_service()
+
+    with pytest.raises(EventNotFound):
+        service.book(user_id=1, event_id=99, tickets=1)
