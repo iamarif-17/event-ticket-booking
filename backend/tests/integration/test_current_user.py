@@ -62,3 +62,9 @@ def test_bad_token_is_rejected(probe, headers):
 
     assert response.status_code == 401
     assert response.headers["WWW-Authenticate"] == "Bearer"
+
+
+def test_me_returns_the_logged_in_user(client, user_headers):
+    response = client.get("/api/auth/me", headers=user_headers)
+
+    assert response.json() == {"email": "asha@example.com", "role": "user"}
