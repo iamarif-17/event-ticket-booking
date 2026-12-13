@@ -46,7 +46,11 @@ def delete_event(event_id: int, events: EventService = Depends(get_event_service
     events.delete(event_id)
 
 
-@router.post("/{event_id}/add-seats", response_model=EventResponse)
+@router.post(
+    "/{event_id}/add-seats",
+    response_model=EventResponse,
+    dependencies=[Depends(require_admin)],
+)
 def add_seats(
     event_id: int,
     body: AddSeats,

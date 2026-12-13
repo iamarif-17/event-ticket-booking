@@ -57,4 +57,4 @@ class EventResponse(BaseModel):
 
 
 class AddSeats(BaseModel):
-    seats: int
+    seats: StrictInt = Field(ge=1, le=1_000_000)
