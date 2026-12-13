@@ -50,3 +50,15 @@ def test_event_in_the_past_is_rejected(client, admin_headers):
 
     assert response.status_code == 422
     assert response.json()["detail"] == "Event must start in the future"
+
+
+@pytest.mark.parametrize("code", ["ROCK-01", "  rock-01 "])
+def test_event_code_must_be_unique(client, admin_headers, make_event, code):
+    make_event()
+
+    response = client.post(
+        EVENTS, json=event_payload(code=code), headers=admin_headers
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Event code already exists"
