@@ -32,3 +32,6 @@ class BookingService:
                 booked_at=self._clock(),
             )
         )
+
+    def list_for_user(self, user_id: int) -> list[Booking]:
+        return self._bookings.list_for_user(user_id)

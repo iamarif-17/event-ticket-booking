@@ -39,5 +39,9 @@ class NotEnoughSeats(DomainError):
     message = "Not enough seats available"
 
 
+class EventHasBookings(DomainError):
+    message = "Event has bookings and cannot be deleted"
+
+
 class NotAuthenticated(DomainError):
     message = "Missing or invalid token"

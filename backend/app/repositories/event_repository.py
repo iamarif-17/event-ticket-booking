@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.domain.errors import DuplicateEventCode
+from app.domain.errors import DuplicateEventCode, EventHasBookings
 from app.models.event import Event
 
 
@@ -33,7 +33,11 @@ class EventRepository:
 
     def delete(self, event: Event) -> None:
         self._session.delete(event)
-        self._session.commit()
+        try:
+            self._session.commit()
+        except IntegrityError as error:  # a booking still points at it
+            self._session.rollback()
+            raise EventHasBookings from error
 
     def get_for_update(self, event_id: int) -> Event | None:
         """Lock the row until the transaction ends."""
