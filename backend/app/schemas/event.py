@@ -61,4 +61,4 @@ class AddSeats(BaseModel):
 
 
 class BookTickets(BaseModel):
-    tickets: int
+    tickets: StrictInt = Field(ge=1)
