@@ -26,3 +26,22 @@ def test_admin_adds_seats(client, admin_headers, make_event):
 
     assert response.status_code == 200
     assert response.json()["seats_available"] == 60
+
+
+@pytest.mark.parametrize("seats", [0, -5, 1.5, "5", True])
+def test_invalid_seat_count_is_rejected(client, admin_headers, make_event, seats):
+    assert add_seats(client, admin_headers, make_event(), seats).status_code == 422
+
+
+def test_only_admins_add_seats(client, user_headers, make_event):
+    assert add_seats(client, user_headers, make_event(), 5).status_code == 403
+
+
+def test_no_seats_for_a_started_event(client, admin_headers, make_event):
+    from app.api.deps import get_clock
+
+    event = make_event(starts_at=future(1))
+    later = datetime.now(UTC) + timedelta(days=2)
+    client.app.dependency_overrides[get_clock] = lambda: lambda: later
+
+    assert add_seats(client, admin_headers, event, 5).status_code == 409
