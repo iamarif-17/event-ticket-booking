@@ -19,5 +19,9 @@ class AdminRequired(DomainError):
     message = "Admin access required"
 
 
+class EventInPast(DomainError):
+    message = "Event must start in the future"
+
+
 class NotAuthenticated(DomainError):
     message = "Missing or invalid token"

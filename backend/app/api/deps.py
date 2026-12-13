@@ -2,6 +2,7 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.clock import Clock, utc_now
 from app.db.session import get_db
 from app.domain.errors import AdminRequired
 from app.models.user import Role, User
@@ -26,8 +27,14 @@ def get_current_user(
     return auth.authenticate(credentials.credentials if credentials else "")
 
 
-def get_event_service(session: Session = Depends(get_db)) -> EventService:
-    return EventService(EventRepository(session))
+def get_clock() -> Clock:
+    return utc_now
+
+
+def get_event_service(
+    session: Session = Depends(get_db), clock: Clock = Depends(get_clock)
+) -> EventService:
+    return EventService(EventRepository(session), clock)
 
 
 def require_admin(user: User = Depends(get_current_user)) -> User:
