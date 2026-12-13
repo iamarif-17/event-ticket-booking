@@ -3,6 +3,7 @@ import { Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { secondary } from "./components/ui";
 import { api, token } from "./lib/api";
 import AuthPage from "./pages/AuthPage";
+import BookingsPage from "./pages/BookingsPage";
 import EventsPage from "./pages/EventsPage";
 
 const link = ({ isActive }) =>
@@ -44,6 +45,7 @@ export default function App() {
         {checking ? null : user ? (
           <Routes>
             <Route path="/" element={<EventsPage />} />
+            <Route path="/bookings" element={<BookingsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         ) : (
