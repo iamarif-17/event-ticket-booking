@@ -6,9 +6,11 @@ from app.core.clock import Clock, utc_now
 from app.db.session import get_db
 from app.domain.errors import AdminRequired
 from app.models.user import Role, User
+from app.repositories.booking_repository import BookingRepository
 from app.repositories.event_repository import EventRepository
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
+from app.services.booking_service import BookingService
 from app.services.event_service import EventService
 
 
@@ -41,3 +43,11 @@ def require_admin(user: User = Depends(get_current_user)) -> User:
     if user.role != Role.ADMIN:
         raise AdminRequired
     return user
+
+
+def get_booking_service(
+    session: Session = Depends(get_db), clock: Clock = Depends(get_clock)
+) -> BookingService:
+    return BookingService(
+        EventRepository(session), BookingRepository(session), clock
+    )

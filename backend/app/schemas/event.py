@@ -58,3 +58,7 @@ class EventResponse(BaseModel):
 
 class AddSeats(BaseModel):
     seats: StrictInt = Field(ge=1, le=1_000_000)
+
+
+class BookTickets(BaseModel):
+    tickets: int
