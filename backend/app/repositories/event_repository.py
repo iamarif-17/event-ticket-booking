@@ -50,7 +50,7 @@ class EventRepository:
     ) -> list[Event]:
         query = select(Event).where(Event.starts_at > now)
         if name:
-            query = query.where(Event.name.ilike(f"%{name}%"))
+            query = query.where(Event.name.icontains(name, autoescape=True))
         if venue:
-            query = query.where(Event.venue.ilike(f"%{venue}%"))
+            query = query.where(Event.venue.icontains(venue, autoescape=True))
         return list(self._session.scalars(query.order_by(Event.starts_at)))
