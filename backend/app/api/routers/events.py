@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from app.api.deps import get_current_user, get_event_service, require_admin
-from app.schemas.event import EventCreate, EventResponse, EventUpdate
+from app.schemas.event import AddSeats, EventCreate, EventResponse, EventUpdate
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -44,3 +44,12 @@ def update_event(
 )
 def delete_event(event_id: int, events: EventService = Depends(get_event_service)):
     events.delete(event_id)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventResponse)
+def add_seats(
+    event_id: int,
+    body: AddSeats,
+    events: EventService = Depends(get_event_service),
+):
+    return events.add_seats(event_id, body.seats)
