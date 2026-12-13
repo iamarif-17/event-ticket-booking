@@ -41,3 +41,22 @@ def test_search_requires_login(client):
 def test_wildcard_characters_are_searched_literally(search):
     assert search(name="%") == []
     assert search(venue="_") == []
+
+
+def test_search_by_category(search):
+    assert search(category="sports") == ["CUP"]
+
+
+def test_search_by_price_range_inclusive(search):
+    assert search(price_min="200", price_max="499") == ["ROCK", "CUP"]
+
+
+def test_search_by_date_range(search):
+    start = (datetime.now(UTC) + timedelta(days=15)).isoformat()
+    end = (datetime.now(UTC) + timedelta(days=25)).isoformat()
+
+    assert search(date_from=start, date_to=end) == ["PYCON"]
+
+
+def test_filters_combine_with_and(search):
+    assert search(name="c", price_max="300") == ["CUP"]
