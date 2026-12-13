@@ -10,6 +10,7 @@ from pydantic import (
     Field,
     StrictInt,
     StringConstraints,
+    model_validator,
 )
 
 
@@ -72,3 +73,13 @@ class EventFilters(BaseModel):
     date_to: AwareDatetime | None = None
     price_min: Decimal | None = Field(default=None, ge=0)
     price_max: Decimal | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def ranges_are_ordered(self):
+        for low, high in (
+            (self.date_from, self.date_to),
+            (self.price_min, self.price_max),
+        ):
+            if low is not None and high is not None and low > high:
+                raise ValueError("Range start must not be after its end")
+        return self
