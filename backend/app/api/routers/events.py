@@ -37,3 +37,10 @@ def update_event(
     events: EventService = Depends(get_event_service),
 ):
     return events.update(event_id, body.model_dump())
+
+
+@router.delete(
+    "/{event_id}", status_code=204, dependencies=[Depends(require_admin)]
+)
+def delete_event(event_id: int, events: EventService = Depends(get_event_service)):
+    events.delete(event_id)

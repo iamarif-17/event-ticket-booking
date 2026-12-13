@@ -33,3 +33,7 @@ class EventRepository:
 
     def get(self, event_id: int) -> Event | None:
         return self._session.get(Event, event_id)
+
+    def delete(self, event: Event) -> None:
+        self._session.delete(event)
+        self._session.commit()

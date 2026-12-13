@@ -49,3 +49,6 @@ class EventService:
         if event.starts_at <= self._clock():
             raise EventAlreadyStarted
         return event
+
+    def delete(self, event_id: int) -> None:
+        self._events.delete(self._find(event_id))
