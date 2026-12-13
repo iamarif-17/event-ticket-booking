@@ -21,3 +21,6 @@ class EventService:
     def _require_future(self, starts_at: datetime) -> None:
         if starts_at <= self._clock():
             raise EventInPast
+
+    def list_upcoming(self) -> list[Event]:
+        return self._events.list_upcoming(self._clock())

@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -24,3 +26,7 @@ class EventRepository:
 
     def find_by_code(self, code: str) -> Event | None:
         return self._session.scalar(select(Event).where(Event.code == code))
+
+    def list_upcoming(self, now: datetime) -> list[Event]:
+        query = select(Event).where(Event.starts_at > now).order_by(Event.starts_at)
+        return list(self._session.scalars(query))
