@@ -2,7 +2,9 @@ import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from functools import partial
 
+import bcrypt
 import pytest
 from fastapi.testclient import TestClient
 
@@ -143,3 +145,9 @@ def run_twice():
             return sorted(pool.map(attempt, range(2)))
 
     return run
+
+
+@pytest.fixture(autouse=True)
+def fast_password_hashing(monkeypatch):
+    """bcrypt is slow by design; use its cheapest setting in tests only."""
+    monkeypatch.setattr(bcrypt, "gensalt", partial(bcrypt.gensalt, rounds=4))
