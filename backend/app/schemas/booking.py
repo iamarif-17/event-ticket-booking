@@ -15,3 +15,4 @@ class BookingResponse(BaseModel):
     status: str
     booked_at: datetime
     event: EventResponse
+    can_cancel: bool

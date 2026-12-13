@@ -26,7 +26,7 @@ class BookingService:
         if tickets > event.seats_available:
             raise NotEnoughSeats
         event.seats_available -= tickets
-        return self._bookings.add(
+        booking = self._bookings.add(
             Booking(
                 user_id=user_id,
                 event=event,
@@ -35,9 +35,11 @@ class BookingService:
                 booked_at=self._clock(),
             )
         )
+        return self._mark_cancellable(booking)
 
     def list_for_user(self, user_id: int) -> list[Booking]:
-        return self._bookings.list_for_user(user_id)
+        bookings = self._bookings.list_for_user(user_id)
+        return [self._mark_cancellable(booking) for booking in bookings]
 
     def cancel(self, user_id: int, booking_id: int) -> Booking:
         booking = self._bookings.get_for_update(booking_id)
@@ -53,4 +55,11 @@ class BookingService:
         event.seats_available += booking.tickets
         booking.status = BookingStatus.CANCELLED
         self._bookings.save()
+        return self._mark_cancellable(booking)
+
+    def _mark_cancellable(self, booking: Booking) -> Booking:
+        booking.can_cancel = (
+            booking.status == BookingStatus.CONFIRMED
+            and booking.event.starts_at > self._clock()
+        )
         return booking
