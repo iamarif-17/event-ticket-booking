@@ -41,3 +41,12 @@ def test_invalid_event_is_rejected(client, admin_headers, override):
     )
 
     assert response.status_code == 422
+
+
+def test_event_in_the_past_is_rejected(client, admin_headers):
+    response = client.post(
+        EVENTS, json=event_payload(starts_at=future(-1)), headers=admin_headers
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Event must start in the future"
