@@ -63,3 +63,27 @@ def test_cannot_cancel_after_the_event_starts(client, user_headers, make_event):
     client.app.dependency_overrides[get_clock] = lambda: lambda: later
 
     assert cancel(client, user_headers, booking["id"]).status_code == 409
+
+
+def test_simultaneous_cancels_return_seats_once(
+    client, user_headers, make_event, db_session, pause_after_read, run_twice
+):
+    from app.core.clock import utc_now
+    from app.models.booking import Booking
+    from app.repositories.booking_repository import BookingRepository
+    from app.repositories.event_repository import EventRepository
+    from app.services.booking_service import BookingService
+
+    booking_id = booking_for(client, user_headers, make_event())["id"]
+    user_id = db_session.get(Booking, booking_id).user_id
+    db_session.close()
+    pause_after_read(BookingRepository)
+
+    results = run_twice(
+        lambda s: BookingService(
+            EventRepository(s), BookingRepository(s), utc_now
+        ).cancel(user_id, booking_id)
+    )
+
+    assert results == ["AlreadyCancelled", "ok"]
+    assert seats_left(client, user_headers) == 10
