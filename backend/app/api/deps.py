@@ -3,7 +3,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.models.user import User
+from app.domain.errors import AdminRequired
+from app.models.user import Role, User
 from app.repositories.event_repository import EventRepository
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
@@ -27,3 +28,9 @@ def get_current_user(
 
 def get_event_service(session: Session = Depends(get_db)) -> EventService:
     return EventService(EventRepository(session))
+
+
+def require_admin(user: User = Depends(get_current_user)) -> User:
+    if user.role != Role.ADMIN:
+        raise AdminRequired
+    return user

@@ -15,5 +15,9 @@ class InvalidCredentials(DomainError):
     message = "Invalid email or password"
 
 
+class AdminRequired(DomainError):
+    message = "Admin access required"
+
+
 class NotAuthenticated(DomainError):
     message = "Missing or invalid token"
