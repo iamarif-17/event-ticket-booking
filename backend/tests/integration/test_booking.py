@@ -49,3 +49,10 @@ def test_invalid_ticket_count_is_rejected(client, user_headers, make_event, tick
 
     assert response.status_code == 422
     assert seats_left(client, user_headers) == 10
+
+
+def test_overbooking_returns_409(client, user_headers, make_event):
+    response = book(client, user_headers, make_event(), 11)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Not enough seats available"
