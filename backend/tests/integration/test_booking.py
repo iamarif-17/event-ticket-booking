@@ -56,3 +56,25 @@ def test_overbooking_returns_409(client, user_headers, make_event):
 
     assert response.status_code == 409
     assert response.json()["detail"] == "Not enough seats available"
+
+
+def test_two_buyers_cannot_take_the_last_seat(
+    client, user_headers, make_event, db_session, pause_after_read, run_twice
+):
+    from app.core.clock import utc_now
+    from app.models.user import User
+    from app.repositories.booking_repository import BookingRepository
+    from app.repositories.event_repository import EventRepository
+    from app.services.booking_service import BookingService
+
+    event = make_event(seats_available=1)
+    user = db_session.scalars(select(User).filter_by(email="asha@example.com")).one()
+    pause_after_read(EventRepository)
+
+    results = run_twice(
+        lambda s: BookingService(
+            EventRepository(s), BookingRepository(s), utc_now
+        ).book(user.id, event["id"], 1)
+    )
+
+    assert results == ["NotEnoughSeats", "ok"]
