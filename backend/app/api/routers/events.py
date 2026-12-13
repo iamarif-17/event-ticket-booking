@@ -26,7 +26,11 @@ def list_events(events: EventService = Depends(get_event_service)):
     return events.list_upcoming()
 
 
-@router.put("/{event_id}", response_model=EventResponse)
+@router.put(
+    "/{event_id}",
+    response_model=EventResponse,
+    dependencies=[Depends(require_admin)],
+)
 def update_event(
     event_id: int,
     body: EventUpdate,

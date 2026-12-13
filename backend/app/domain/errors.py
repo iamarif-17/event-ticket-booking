@@ -27,5 +27,9 @@ class DuplicateEventCode(DomainError):
     message = "Event code already exists"
 
 
+class EventNotFound(DomainError):
+    message = "Event not found"
+
+
 class NotAuthenticated(DomainError):
     message = "Missing or invalid token"

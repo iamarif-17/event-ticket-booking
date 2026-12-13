@@ -6,6 +6,7 @@ from app.domain.errors import (
     DomainError,
     DuplicateEventCode,
     EventInPast,
+    EventNotFound,
     EmailAlreadyRegistered,
     InvalidCredentials,
     NotAuthenticated,
@@ -15,6 +16,7 @@ from app.domain.errors import (
 STATUS_CODES: dict[type[DomainError], int] = {
     AdminRequired: 403,
     EventInPast: 422,
+    EventNotFound: 404,
     DuplicateEventCode: 409,
     EmailAlreadyRegistered: 409,
     InvalidCredentials: 401,
