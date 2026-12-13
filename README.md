@@ -86,13 +86,22 @@ storage protocols (`services/ports.py`). Domain errors become HTTP codes in one 
 
 ## My AI Usage
 
-**Tool:** Claude (Anthropic), in the Claude chat app. Full history is in [`prompts/`](prompts/).
+**Tool:** Claude (Anthropic), in the Claude chat app. The build chat is in [`prompts/`](prompts/).
+A second chat, used for local setup, debugging and submission help, is not included.
 
-**How I used it**
-- I set the working rules (test-first, separate commits, layered design) and the frontend design.
-- Claude proposed the repository structure, test list and open questions; I made the calls on them.
-- Claude wrote the tests, the production code and the commits, ran them in its own sandbox,
-  and took the screenshots with a scripted browser run. AI commits carry a co-author trailer.
+**My part**
+- The frontend design is mine: colour palette, fonts, pages, ticket-style event cards,
+  sold-out and started states, and the booking modal with stepper and live total.
+- I chose the tech stack (FastAPI, PostgreSQL, SQLAlchemy, pytest, JWT, React with Vite,
+  Tailwind CSS, GitHub Actions) and set the working rules: test-first, separate commits,
+  layered design.
+- Claude proposed the repository structure, test list and open questions; I made the calls.
+- I ran the tests and the app on my machine, fixed the local setup and pushed to GitHub.
+
+**Claude's part**
+- Claude wrote the tests, the production code and the commits, built the UI to my design,
+  ran the tests in its own sandbox and took the screenshots with a scripted browser run.
+  AI commits carry a co-author trailer.
 
 **Where the TDD was not pure**
 - A few tests are guards that passed on arrival (for example, the last-seat concurrency test).
@@ -100,4 +109,16 @@ storage protocols (`services/ports.py`). Domain errors become HTTP codes in one 
 
 **Reflection**
 
-_TODO (Arif): write this yourself._
+Setting the project up on my Mac taught me the most:
+
+- All 87 tests first failed because a local PostgreSQL was taking port 5432
+  instead of the Docker database.
+- The backend would not start until I set a JWT_SECRET.
+- Creating an event failed when Docker had stopped. The server log and
+  `docker compose ps` showed the cause.
+
+I learned to read the actual error before changing anything. Next time I
+would check for port conflicts first, push early so CI runs sooner, and
+build in smaller stages so I can review each one properly.
+
+Claude helped me draft this reflection.
