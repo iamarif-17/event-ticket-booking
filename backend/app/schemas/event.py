@@ -28,13 +28,16 @@ def text(max_length: int):
     ]
 
 
-class EventCreate(BaseModel):
+class EventUpdate(BaseModel):
     code: text(32)
     name: text(200)
     venue: text(200)
     category: Category
     starts_at: AwareDatetime
     price: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+
+
+class EventCreate(EventUpdate):
     seats_available: StrictInt = Field(ge=0, le=1_000_000)
 
 

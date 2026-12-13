@@ -24,3 +24,10 @@ class EventService:
 
     def list_upcoming(self) -> list[Event]:
         return self._events.list_upcoming(self._clock())
+
+    def update(self, event_id: int, details: dict) -> Event:
+        event = self._events.get(event_id)
+        for field, value in {**details, "code": details["code"].upper()}.items():
+            setattr(event, field, value)
+        self._events.save()
+        return event

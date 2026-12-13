@@ -30,3 +30,6 @@ class EventRepository:
     def list_upcoming(self, now: datetime) -> list[Event]:
         query = select(Event).where(Event.starts_at > now).order_by(Event.starts_at)
         return list(self._session.scalars(query))
+
+    def get(self, event_id: int) -> Event | None:
+        return self._session.get(Event, event_id)

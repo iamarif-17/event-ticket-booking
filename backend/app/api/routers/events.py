@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from app.api.deps import get_current_user, get_event_service, require_admin
-from app.schemas.event import EventCreate, EventResponse
+from app.schemas.event import EventCreate, EventResponse, EventUpdate
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -24,3 +24,12 @@ def create_event(
 )
 def list_events(events: EventService = Depends(get_event_service)):
     return events.list_upcoming()
+
+
+@router.put("/{event_id}", response_model=EventResponse)
+def update_event(
+    event_id: int,
+    body: EventUpdate,
+    events: EventService = Depends(get_event_service),
+):
+    return events.update(event_id, body.model_dump())
